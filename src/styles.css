@@ -43,6 +43,7 @@
 .login-card{width:100%;max-width:410px}
 .login-card-mark{display:none;width:49px;height:49px;border-radius:14px;background:var(--blue);color:white;place-items:center;margin-bottom:22px}
 .login-card-mark .icon{width:28px;height:28px}
+.login-card .form-error{min-height:17px;margin:8px 0 0;color:#c7364b;font-size:12px;line-height:1.4}
 .login-kicker{font-size:10px;color:var(--blue);font-weight:700;letter-spacing:1.5px}
 .login-card h2{font-size:32px;letter-spacing:-.8px;margin:12px 0 8px}
 .login-card>p{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 34px}
