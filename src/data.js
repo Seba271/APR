@@ -41,9 +41,10 @@ for(const sample of samples){sample.province=provinceFor(sample.commune);sample.
 for(const well of wells)well.province=provinceFor(well.commune);
 for(const apr of aprs)apr.province=provinceFor(apr.commune);
 let users=[['María González','maria.gonzalez@apr.cl','Administrador'],['Carlos Rojas','carlos.rojas@apr.cl','Analista'],['Ana Pérez','ana.perez@apr.cl','Analista'],['Luis Contreras','luis.contreras@apr.cl','Solo lectura'],['Sofía Martínez','sofia.martinez@apr.cl','Analista'],['Jorge Núñez','jorge.nunez@apr.cl','Solo lectura'],['Patricia Silva','patricia.silva@apr.cl','Analista'],['Andrés Torres','andres.torres@apr.cl','Analista'],['Camila Herrera','camila.herrera@apr.cl','Solo lectura'],['Diego Morales','diego.morales@apr.cl','Analista']].map(([name,email,role],i)=>({id:`USR-${i+1}`,name,email,role,status:i===5?'Inactivo':'Activo',lastAccess:`2026-09-${String(12-i).padStart(2,'0')} 10:24`}));
+let aprLocations=[];
 export const preferences={organization:'APR · Región de Coquimbo',email:'admin@apr.cl',pageSize:10,notifyCritical:true,notifyFollowup:false};
 export const repository = {
- replaceRemoteData(remote){const replace=(target,source)=>target.splice(0,target.length,...source);replace(aprs,remote.aprs);replace(wells,remote.wells);replace(samples,remote.samples);replace(alerts,remote.alerts);replace(users,remote.users||[]);},
+ replaceRemoteData(remote){const replace=(target,source)=>target.splice(0,target.length,...source);replace(aprs,remote.aprs);replace(wells,remote.wells);replace(samples,remote.samples);replace(alerts,remote.alerts);replace(users,remote.users||[]);aprLocations=remote.aprLocations||[];},
  getAlerts:()=>alerts,
  getUsers:()=>users,
  getPreferences:()=>preferences,
@@ -53,6 +54,7 @@ export const repository = {
  getSampleSummary(){const month=samples.filter(s=>s.date.startsWith('2026-09'));if(!month.length)return {total:0,nonconforming:0,ph:'0.0',chlorine:'0.0',bacterial:0};return {total:month.length,nonconforming:month.filter(s=>s.status==='No conforme').length,ph:(month.reduce((n,s)=>n+s.ph,0)/month.length).toFixed(1),chlorine:(month.reduce((n,s)=>n+s.chlorine,0)/month.length).toFixed(1),bacterial:month.filter(s=>s.coliforms>0||s.ecoli>0).length};},
  getSummary(){const total=wells.length,active=wells.filter(w=>w.operational==='Operativo').length;return {total,active,critical:wells.filter(w=>w.status==='Crítico').length,conforme:wells.filter(w=>w.status==='Conforme').length,observation:wells.filter(w=>w.status==='En observación').length,monitored:wells.filter(w=>w.operational==='Operativo'&&w.lastSample!=='Sin muestras').length,communes:new Set(wells.map(w=>w.commune)).size};},
  getWells:()=>wells,
+ getAprLocations:()=>aprLocations,
  getAprs:()=>aprs,
  saveWell(record){record.province=provinceFor(record.commune);const index=wells.findIndex(w=>w.id===record.id);if(index<0)wells.push(record);else wells[index]=record;},
  addApr(record){record.province=provinceFor(record.commune);aprs.push(record);}

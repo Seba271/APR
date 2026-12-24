@@ -55,6 +55,9 @@ export async function loadRemoteData(){
   const byWell=new Map(); samples.forEach(sample=>{if(sample.wellId)byWell.set(sample.wellId,[...(byWell.get(sample.wellId)||[]),sample]);});
   wells.forEach(well=>{const latest=(byWell.get(well.remoteId)||[]).sort((a,b)=>b.date.localeCompare(a.date))[0];if(latest){well.lastSample=latest.date.split('-').reverse().join('-');well.status=latest.status;}});
   const alerts=samples.filter(sample=>sample.status==='No conforme').map(sample=>{const critical=sample.ecoli>0||sample.coliforms>0,chlorineLow=sample.chlorine>0&&sample.chlorine<.2;return {id:`AL-${sample.id}`,sampleId:sample.id,wellId:sample.wellId,date:sample.date,type:critical?'Alerta bacteriológica':chlorineLow?'Cloro bajo':'Resultado observado',parameter:critical?'Coliformes':chlorineLow?'Cloro libre residual':'Resultado de muestra',value:critical?`${sample.coliforms||sample.ecoli}`:chlorineLow?`${sample.chlorine} mg/L`:'Revisar muestra',risk:critical?'Crítico':'Alto',status:'Pendiente',resample:true,observations:[],resampleDate:''};});
+  let aprLocations=[];
+  const locationsResult=await supabase.from('apr_ubicaciones').select('source_id,nombre,region,provincia,comuna,latitud,longitud,cantidad_captaciones');
+  if(!locationsResult.error) aprLocations=(locationsResult.data||[]).map(row=>({id:`MOP-${row.source_id}`,sourceId:row.source_id,name:row.nombre,region:row.region,province:row.provincia,commune:row.comuna,lat:row.latitud,lng:row.longitud,captures:row.cantidad_captaciones,status:'Sin muestras',operational:'Operativo',lastSample:'Sin muestras'}));
   const users = profiles.map(profile => ({id:profile.id,name:profile.nombre || profile.email || 'Usuario',email:profile.email || '',role:profile.role === 'admin' ? 'Administrador' : profile.role === 'operador' ? 'Operador' : 'Solo lectura',status:profile.activo === false ? 'Inactivo' : 'Activo',lastAccess:'Sin datos'}));
-  return {aprs,wells,samples,alerts,users,preferences:{},meta:{parameters,rules,comunas}};
+  return {aprs,wells,samples,alerts,users,aprLocations,preferences:{},meta:{parameters,rules,comunas}};
 }
