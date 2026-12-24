@@ -50,7 +50,7 @@ export const repository = {
  saveUser(user){const index=users.findIndex(u=>u.id===user.id);if(index<0)users.push(user);else users[index]=user;},
  getOpenAlertCount:()=>new Set(alerts.filter(a=>a.status!=='Resuelta').map(a=>a.wellId)).size,
  getSamples:()=>samples,
- getSampleSummary(){const month=samples.filter(s=>s.date.startsWith('2026-09'));return {total:month.length,nonconforming:month.filter(s=>s.status==='No conforme').length,ph:(month.reduce((n,s)=>n+s.ph,0)/month.length).toFixed(1),chlorine:(month.reduce((n,s)=>n+s.chlorine,0)/month.length).toFixed(1),bacterial:month.filter(s=>s.coliforms>0||s.ecoli>0).length};},
+ getSampleSummary(){const month=samples.filter(s=>s.date.startsWith('2026-09'));if(!month.length)return {total:0,nonconforming:0,ph:'0.0',chlorine:'0.0',bacterial:0};return {total:month.length,nonconforming:month.filter(s=>s.status==='No conforme').length,ph:(month.reduce((n,s)=>n+s.ph,0)/month.length).toFixed(1),chlorine:(month.reduce((n,s)=>n+s.chlorine,0)/month.length).toFixed(1),bacterial:month.filter(s=>s.coliforms>0||s.ecoli>0).length};},
  getSummary(){const total=wells.length,active=wells.filter(w=>w.operational==='Operativo').length;return {total,active,critical:wells.filter(w=>w.status==='Crítico').length,conforme:wells.filter(w=>w.status==='Conforme').length,observation:wells.filter(w=>w.status==='En observación').length,monitored:wells.filter(w=>w.operational==='Operativo'&&w.lastSample!=='Sin muestras').length,communes:new Set(wells.map(w=>w.commune)).size};},
  getWells:()=>wells,
  getAprs:()=>aprs,
