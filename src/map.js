@@ -4,9 +4,9 @@ import {PageHeader,StatusBadge,EmptyState} from './components.js';
 import {escape,Icon,normalize,toolbar,select,action,searchInput,filterChange} from './module-ui.js';
 const state={query:'',expanded:false,filters:{province:'',commune:'',status:''},selected:null,zoom:1,x:0,y:0};
 let drag=null,suppressClick=false;
-// Región de Coquimbo: la proyección deja el océano a la izquierda y el
-// territorio continental dentro del lienzo. La API entrega longitud oeste.
-const projection=w=>({x:Math.max(180,Math.min(960,190+(Number(w.lng)+71.95)/2.45*760)),y:Math.max(24,Math.min(690,(-29.35-Number(w.lat))/3.05*680))});
+// La proyección usa exactamente el mismo bbox que la imagen cartográfica.
+// Así cada marcador cae sobre su coordenada real, sin desplazamientos manuales.
+const projection=w=>({x:(Number(w.lng)+71.95)/2.5*1000,y:(-29.35-Number(w.lat))/3*720});
 const mapPoints=()=>repository.getWells().length?repository.getWells():repository.getAprLocations();
 function markerPositions(){
   const placed=new Map();
