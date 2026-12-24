@@ -1,4 +1,4 @@
-import {hasModule,modulePage,moduleClick,moduleInput,moduleChange,moduleSubmit,modulePointer} from './modules.js';
+import {hasModule,modulePage,moduleClick,moduleInput,moduleChange,moduleSubmit,modulePointer,moduleMount} from './modules.js';
 import {samplesPage,samplesClick,samplesInput,samplesChange,sampleDetail} from './samples.js';
 import {repository} from './data.js';
 import {sortWells} from './sorting.js';
@@ -33,7 +33,7 @@ function updateResults(){document.querySelector('#well-results').innerHTML=wellR
 function render({preserveSearch=false}={}){if(state.route==='login'){app.innerHTML=loginPage();return;}const content=state.route==='dashboard'?dashboard():state.route==='wells'?wellsPage():state.route==='samples'?samplesPage():hasModule(state.route)?modulePage(state.route):EmptyState('Página no encontrada','Selecciona un módulo en el menú lateral.');if(preserveSearch&&document.querySelector('#module-results')){
  const template=document.createElement('template');template.innerHTML=content;
  document.querySelector('#module-results').innerHTML=template.content.querySelector('#module-results').innerHTML;
- }else app.innerHTML=AppShell(state.route,content,repository.getOpenAlertCount());}
+ }else {app.innerHTML=AppShell(state.route,content,repository.getOpenAlertCount());if(state.route==='map')moduleMount(state.route);}}
 
 let previousFocus;
 function openDrawer(title,content,footer=''){previousFocus=overlay.firstChild?previousFocus:document.activeElement;overlay.innerHTML=Drawer(title,content,footer);document.body.classList.add('modal-open');app.inert=true;overlay.querySelector('button,input,select')?.focus();}
